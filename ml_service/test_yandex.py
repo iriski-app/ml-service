@@ -6,6 +6,7 @@ import os
 import unittest
 import urllib.error
 import urllib.request
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from .logic import ServiceError, YandexAIStudioProvider, _NoRedirect, provider_from_env
@@ -58,6 +59,8 @@ class YandexProviderTests(unittest.TestCase):
         self.assertEqual(request.get_header("Openai-project"), "test-folder")
         payload = json.loads(request.data)
         self.assertEqual(payload["model"], "gpt://test-folder/deepseek-v4.1-flash")
+        prompt = Path(__file__).with_name("explanation_prompt.txt").read_text(encoding="utf-8").strip()
+        self.assertEqual(payload["messages"][0], {"role": "system", "content": prompt})
         self.assertEqual(payload["response_format"]["type"], "json_schema")
         self.assertFalse(payload["stream"])
         self.assertEqual(payload["reasoning_effort"], "none")

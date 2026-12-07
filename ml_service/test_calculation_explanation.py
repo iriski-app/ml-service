@@ -1,6 +1,7 @@
 """Check explanations against explicit, hand-calculated examples from the methodology."""
 
 import copy
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -51,6 +52,14 @@ class CalculationExplanationTests(unittest.TestCase):
             explain_calculation(data, provider)
         self.assertEqual(error.exception.code, "INVALID_ARGUMENT")
         self.assertIsNone(provider.seen)
+
+    def test_documented_explanations_pass_fact_validation(self):
+        examples = Path(__file__).resolve().parents[1] / "examples" / "calculation_explanations.json"
+        for case in json.loads(examples.read_text(encoding="utf-8")):
+            with self.subTest(case=case["case"]):
+                answer = explain_calculation(case["request"], FakeProvider(case["response"]))
+                self.assertTrue(answer["verified"])
+                self.assertEqual(answer["text"], case["response"]["text"])
 
     def test_dv01_details_and_units(self):
         provider = ExplanationProvider()

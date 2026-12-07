@@ -1,0 +1,61 @@
+[
+  {
+    "case": "Одиночная сделка",
+    "request": {
+      "calculation_id": "single", "calculation_kind": "DV01", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "-106.88",
+      "positions": [{"id": "a", "side": "BUY", "value_rub": "-106.88"}]
+    },
+    "response": {
+      "text": "При росте доходности на один базисный пункт стоимость позиции приблизительно снизится (DV01 −106,88 рубля).",
+      "fact_ids": ["total_rub"]
+    }
+  },
+  {
+    "case": "Почти полная компенсация вкладов",
+    "request": {
+      "calculation_id": "basket", "calculation_kind": "STRESS_CHANGE", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "-5", "yield_shift_bp": 50, "method": "duration_convexity",
+      "positions": [
+        {"id": "long", "side": "BUY", "value_rub": "-100", "change_rub": "-100",
+         "inputs": {"current_fair_value": "20000", "position_currency": "RUB", "fx_rate_to_rub": "1",
+           "duration_mod": 1, "convexity": 0, "duration_source": "observed", "convexity_source": "observed", "coupon_type": "fixed"}},
+        {"id": "short", "side": "SELL", "value_rub": "95", "change_rub": "95",
+         "inputs": {"current_fair_value": "19000", "position_currency": "RUB", "fx_rate_to_rub": "1",
+           "duration_mod": 1, "convexity": 0, "duration_source": "observed", "convexity_source": "observed", "coupon_type": "fixed"}}
+      ]
+    },
+    "response": {
+      "text": "При росте доходности на 50 базисных пунктов изменение стоимости корзины составит примерно −5 рублей. Вклад покупки (−100 рублей) почти полностью компенсируется вкладом продажи (+95 рублей), поэтому снижение небольшое.",
+      "fact_ids": ["total_rub", "scenario:yield_shift_bp", "position:long:value_rub", "position:short:value_rub", "position:long:current_fair_value", "position:long:duration_mod", "position:long:convexity"]
+    }
+  },
+  {
+    "case": "Частичный расчёт",
+    "request": {
+      "calculation_id": "partial", "calculation_kind": "DV01", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "28", "incomplete": true,
+      "positions": [{"id": "sale", "side": "SELL", "value_rub": "28"}]
+    },
+    "response": {
+      "text": "При росте доходности на один базисный пункт стоимость учтённой позиции приблизительно вырастет (DV01 +28 рублей). Расчёт неполный, поэтому изменение стоимости всей корзины пока неизвестно.",
+      "fact_ids": ["total_rub", "position:sale:value_rub"]
+    }
+  },
+  {
+    "case": "Стресс-сценарий с оценкой модели",
+    "request": {
+      "calculation_id": "estimated", "calculation_kind": "STRESS_CHANGE", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "20300", "yield_shift_bp": -100, "method": "duration_convexity",
+      "positions": [
+        {"id": "holding", "side": "BUY", "value_rub": "20300", "change_rub": "20300",
+         "inputs": {"current_fair_value": "1000000", "position_currency": "RUB", "fx_rate_to_rub": "1",
+           "duration_mod": 2, "convexity": 6, "duration_source": "catboost", "convexity_source": "observed", "coupon_type": "fixed"}}
+      ]
+    },
+    "response": {
+      "text": "При сдвиге доходности на −100 базисных пунктов стоимость позиции приблизительно вырастет на 20300 рублей. Для расчёта использована оценка дюрации от модели CatBoost.",
+      "fact_ids": ["total_rub", "scenario:yield_shift_bp", "position:holding:current_fair_value", "position:holding:duration_mod", "position:holding:convexity"]
+    }
+  }
+]

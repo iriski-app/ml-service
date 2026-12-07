@@ -53,6 +53,8 @@ class ExplanationRPCTests(unittest.TestCase):
             call()
         self.assertEqual(error.exception.code(), code)
         self.assertNotIn(ENV["YANDEX_API_KEY"], error.exception.details())
+        if code in (grpc.StatusCode.FAILED_PRECONDITION, grpc.StatusCode.UNAVAILABLE):
+            self.assertEqual(error.exception.details(), "Объяснение сейчас недоступно. Попробуйте позже.")
         rich = rpc_status.from_call(error.exception)
         detail = error_details_pb2.ErrorInfo()
         rich.details[0].Unpack(detail)
