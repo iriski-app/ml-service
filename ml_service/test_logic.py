@@ -47,6 +47,8 @@ class LogicTests(unittest.TestCase):
         result = explain_calculation(DATA, provider)
         self.assertTrue(result["verified"])
         self.assertEqual(result["calculation_id"], "calc1")
+        self.assertNotIn("scenario:yield_shift_bp", provider.seen["facts"])
+        self.assertNotIn("scenario:yield_shift_percentage_points", provider.seen["facts"])
         self.assertEqual(set(provider.seen), {"calculation_id", "calculation_kind", "currency", "data_as_of", "incomplete", "estimated", "total_rub", "positions", "facts", "fact_units", "calculation_details_available", "explanation_scope", "limitations"})
 
     def test_wrong_number_and_reference(self):
@@ -66,8 +68,23 @@ class LogicTests(unittest.TestCase):
         data = {**DATA, "calculation_kind": "DV01", "positions": [
             {"id": "bond1", "side": "BUY", "value_rub": 800},
         ]}
-        provider = FakeProvider({"text": "DV01: 800 RUB", "fact_ids": ["total_rub"]})
-        self.assertTrue(explain_calculation(data, provider)["verified"])
+        provider = FakeProvider({
+            "text": "DV01 равен 800 рублям при росте доходности на один базисный пункт (0,01 процентного пункта).",
+            "fact_ids": ["total_rub", "scenario:yield_shift_percentage_points"],
+        })
+        result = explain_calculation(data, provider)
+        self.assertTrue(result["verified"])
+        self.assertFalse(result["calculation_details_available"])
+        self.assertEqual(provider.seen["facts"]["scenario:yield_shift_bp"], "1")
+        self.assertEqual(provider.seen["fact_units"]["scenario:yield_shift_percentage_points"], "percentage_points")
+
+    def test_cited_amount_and_scenario_shift_cannot_exchange_units(self):
+        data = {**DATA, "calculation_kind": "DV01"}
+        refs = ["total_rub", "scenario:yield_shift_bp", "scenario:yield_shift_percentage_points"]
+        for detail in ("800 базисных пунктов", "1 рубль", "0,01 рубля", "0,01%", "800 USD"):
+            with self.subTest(detail=detail):
+                provider = FakeProvider({"text": "DV01 составляет " + detail, "fact_ids": refs})
+                self.assert_code("DATA_LOSS", lambda: explain_calculation(data, provider))
 
     def test_dv01_summary_must_identify_the_risk_metric(self):
         data = {**DATA, "calculation_kind": "DV01", "positions": [

@@ -70,6 +70,9 @@ class CalculationExplanationTests(unittest.TestCase):
         self.assertEqual(provider.seen["fact_units"]["position:bond1:duration_mod"], "years")
         self.assertEqual(provider.seen["positions"][0]["isin"], "RU000A0JX0J2")
         self.assertTrue(provider.seen["methodology"]["is_approximation"])
+        method = provider.seen["methodology"]
+        self.assertEqual(method["scenario_label"], "сдвиг доходности 1 б.п. (0,01 п.п.)")
+        self.assertTrue(set(method["required_fact_ids_example"]) <= provider.seen["facts"].keys())
 
     def test_zero_positive_negative_shift_and_trade_direction(self):
         # One million RUB, D=2, C=6. Values are independent hand calculations.
