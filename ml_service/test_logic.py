@@ -84,7 +84,7 @@ class LogicTests(unittest.TestCase):
         for detail in ("800 базисных пунктов", "1 рубль", "0,01 рубля", "0,01%", "800 USD"):
             with self.subTest(detail=detail):
                 provider = FakeProvider({"text": "DV01 составляет " + detail, "fact_ids": refs})
-                self.assert_code("DATA_LOSS", lambda: explain_calculation(data, provider))
+                self.assert_code("DATA_LOSS", lambda provider=provider: explain_calculation(data, provider))
 
     def test_dv01_summary_must_identify_the_risk_metric(self):
         data = {**DATA, "calculation_kind": "DV01", "positions": [
