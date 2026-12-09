@@ -1,0 +1,61 @@
+[
+  {
+    "case": "Одиночная сделка",
+    "request": {
+      "calculation_id": "single", "calculation_kind": "DV01", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "-106.88",
+      "positions": [{"id": "a", "side": "BUY", "value_rub": "-106.88"}]
+    },
+    "response": {
+      "text": "DV01 вашей покупки составляет −106,88 рубля. Примерно на эту сумму подешевели бы все купленные облигации вместе, если бы рыночная доходность выросла на один базисный пункт. Чтобы представить такой шаг, прибавьте 0,01 к доходности, записанной в процентах. Цена при этом снижается по простой причине: если ожидаемые выплаты по облигации остаются прежними, новый покупатель получит более высокую доходность, купив её дешевле.",
+      "fact_ids": ["total_rub", "scenario:yield_shift_bp", "scenario:yield_shift_percentage_points", "position:a:value_rub"]
+    }
+  },
+  {
+    "case": "Почти полная компенсация вкладов",
+    "request": {
+      "calculation_id": "basket", "calculation_kind": "STRESS_CHANGE", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "-5", "yield_shift_bp": 50, "method": "duration_convexity",
+      "positions": [
+        {"id": "long", "side": "BUY", "value_rub": "-100", "change_rub": "-100",
+         "inputs": {"current_fair_value": "20000", "position_currency": "RUB", "fx_rate_to_rub": "1",
+           "duration_mod": 1, "convexity": 0, "duration_source": "observed", "convexity_source": "observed", "coupon_type": "fixed"}},
+        {"id": "short", "side": "SELL", "value_rub": "95", "change_rub": "95",
+         "inputs": {"current_fair_value": "19000", "position_currency": "RUB", "fx_rate_to_rub": "1",
+           "duration_mod": 1, "convexity": 0, "duration_source": "observed", "convexity_source": "observed", "coupon_type": "fixed"}}
+      ]
+    },
+    "response": {
+      "text": "Стоимость корзины изменилась бы примерно на −5 рублей, если бы рыночная доходность выросла на 50 базисных пунктов (0,5 процентного пункта). Изменение по покупке составило бы −100 рублей, а по продаже +95 рублей. Рост стоимости по одной сделке почти покрыл бы снижение по другой, поэтому вместе они дали бы лишь небольшое снижение.",
+      "fact_ids": ["total_rub", "scenario:yield_shift_bp", "scenario:yield_shift_percentage_points", "position:long:value_rub", "position:short:value_rub", "position:long:current_fair_value", "position:long:duration_mod", "position:long:convexity"]
+    }
+  },
+  {
+    "case": "Частичный расчёт",
+    "request": {
+      "calculation_id": "partial", "calculation_kind": "DV01", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "28", "incomplete": true,
+      "positions": [{"id": "sale", "side": "SELL", "value_rub": "28"}]
+    },
+    "response": {
+      "text": "DV01 учтённой части корзины составляет +28 рублей. Если бы рыночная доходность выросла на один базисный пункт, учтённая сделка прибавила бы в стоимости примерно эту сумму. Такой шаг означает прибавку в 0,01 к доходности, записанной в процентах. В итог вошла только рассчитанная часть, поэтому изменение стоимости всей корзины пока неизвестно.",
+      "fact_ids": ["total_rub", "scenario:yield_shift_bp", "scenario:yield_shift_percentage_points", "position:sale:value_rub"]
+    }
+  },
+  {
+    "case": "Стресс-сценарий с оценкой модели",
+    "request": {
+      "calculation_id": "estimated", "calculation_kind": "STRESS_CHANGE", "currency": "RUB",
+      "data_as_of": "2026-10-23", "total_rub": "20300", "yield_shift_bp": -100, "method": "duration_convexity",
+      "positions": [
+        {"id": "holding", "side": "BUY", "value_rub": "20300", "change_rub": "20300",
+         "inputs": {"current_fair_value": "1000000", "position_currency": "RUB", "fx_rate_to_rub": "1",
+           "duration_mod": 2, "convexity": 6, "duration_source": "catboost", "convexity_source": "observed", "coupon_type": "fixed"}}
+      ]
+    },
+    "response": {
+      "text": "Расчётное изменение стоимости покупки составляет +20300 рублей. Если бы рыночная доходность снизилась, как задано в сценарии (сдвиг −100 базисных пунктов), купленные облигации стоили бы примерно на эту сумму больше. Чтобы получить сумму в рублях, нужна дюрация — она показывает, насколько сильно цена облигации реагирует на изменение доходности. В этом расчёте дюрацию оценила модель CatBoost, поэтому и сумма зависит от её оценки.",
+      "fact_ids": ["total_rub", "scenario:yield_shift_bp", "position:holding:current_fair_value", "position:holding:duration_mod", "position:holding:convexity"]
+    }
+  }
+]

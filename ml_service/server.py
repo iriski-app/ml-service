@@ -78,7 +78,10 @@ class MLService(pb_grpc.MLServiceServicer):
                 "rpc_method": method, "request_id": log_id, "status": exc.code,
                 "elapsed_ms": int((time.monotonic() - start) * 1000),
             })
-            _abort(context, exc.code, str(exc), log_id, method)
+            message = str(exc)
+            if method == "ExplainCalculation" and exc.code in {"UNAVAILABLE", "DEADLINE_EXCEEDED", "FAILED_PRECONDITION"}:
+                message = "Объяснение сейчас недоступно. Попробуйте позже."
+            _abort(context, exc.code, message, log_id, method)
         except Exception as exc:  # noqa: BLE001 - gRPC must turn unexpected failures into INTERNAL.
             logger.error("rpc failed", extra={
                 "rpc_method": method, "request_id": log_id, "status": "INTERNAL",
